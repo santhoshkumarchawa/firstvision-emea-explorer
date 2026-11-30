@@ -7,11 +7,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        fiserv: {
-          orange: '#FF6600',
-          orangeDark: '#E05500',
-          navy: '#0B1F3A',
-          slate: '#132B4C',
+        bank: {
+          navy: '#1E3A5F',
+          navyDark: '#152A45',
+          navySoft: '#EEF3F8',
+          teal: '#0F766E',
+          tealLight: '#F0FDFA',
+          bg: '#F8FAFC',
+          border: '#E2E8F0',
         }
       }
     },

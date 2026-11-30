@@ -27,7 +27,7 @@ export const OpenApiImportModal: React.FC<Props> = ({
       const res = await onImportZip(file);
       setStatus('done');
       setResultMsg(
-        `Parsed ${res.filesParsed} OpenAPI spec files and hydrated exact request/response schemas for ${res.matchedCount} FirstVision-EMEA endpoints.`
+        `Parsed ${res.filesParsed} OpenAPI spec files and hydrated exact request/response schemas for ${res.matchedCount} endpoints.`
       );
     } catch (err: any) {
       setStatus('error');
@@ -36,54 +36,51 @@ export const OpenApiImportModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-700 p-6 shadow-2xl space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4">
+      <div className="w-full max-w-xl rounded-2xl bg-white border border-slate-200 p-6 shadow-2xl space-y-5">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400">
+            <div className="p-2.5 rounded-xl bg-[#EEF3F8] text-[#1E3A5F]">
               <FileArchive className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">Import Fiserv OpenAPI ZIP Spec</h2>
-              <p className="text-xs text-slate-400">
-                Hydrate 100% exact OpenAPI fields across all 349 FirstVision-EMEA endpoints client-side.
+              <h2 className="text-lg font-bold text-slate-900">Import Fiserv OpenAPI ZIP Spec</h2>
+              <p className="text-xs text-slate-500">
+                Hydrate 100% exact OpenAPI fields across all 349 FirstVision-EMEA endpoints locally.
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="rounded-xl bg-slate-950 border border-slate-800 p-4 text-xs text-slate-300 space-y-2">
+        <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 text-xs text-slate-600 space-y-2">
           <p>
-            This app already includes all <strong className="text-white">349 endpoints</strong>, the{' '}
-            <strong className="text-white">21 self-servicing journeys</strong>, VisionPLUS® terminology, and{' '}
-            <strong className="text-sky-300">portal-verified schemas</strong> for core APIs (Auth JWT, CBES{' '}
-            <code>getCardList</code>, <code>accountOverview v1</code>, <code>accountDetailInquiry v3</code>,{' '}
-            <code>transactionInquiry v4</code>).
+            This application already includes all <strong className="text-slate-900">349 endpoints</strong>, the{' '}
+            <strong className="text-slate-900">21 self-servicing journeys</strong>, VisionPLUS® terminology, and{' '}
+            <strong className="text-[#0F766E]">portal-verified schemas</strong> for core APIs.
           </p>
-          <p className="text-slate-400">
-            Because Fiserv’s portal distributes the full 672 kB OpenAPI bundle as a ZIP download, you can
-            download it from Developer Studio and drop it here to unlock every property across all 349 specs:
+          <p>
+            Download the OpenAPI ZIP from Fiserv Developer Studio and drop it below to load every property across all 349 specs:
           </p>
           <a
             href={FIRSTVISION_OVERVIEW.openApiZipUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300 font-medium pt-1"
+            className="inline-flex items-center gap-1.5 text-[#1E3A5F] hover:underline font-semibold pt-1"
           >
-            Download FirstVisionEMEA_prod_api_specs.zip from Fiserv Portal <ExternalLink className="w-3.5 h-3.5" />
+            Download FirstVisionEMEA_prod_api_specs.zip <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
 
-        <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-700 hover:border-orange-500/60 bg-slate-950/60 p-8 cursor-pointer transition">
-          <Upload className="w-8 h-8 text-orange-400 mb-2" />
-          <span className="text-sm font-semibold text-white">
+        <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 hover:border-[#0F766E] bg-[#F8FAFC] p-8 cursor-pointer transition">
+          <Upload className="w-8 h-8 text-[#1E3A5F] mb-2" />
+          <span className="text-sm font-semibold text-slate-900">
             {status === 'loading' ? 'Parsing OpenAPI ZIP...' : 'Click to select FirstVisionEMEA_prod_api_specs.zip'}
           </span>
-          <span className="text-xs text-slate-400 mt-1">
-            Processed 100% locally in your browser — no files uploaded externally
+          <span className="text-xs text-slate-500 mt-1">
+            Processed 100% locally in your browser
           </span>
           <input
             type="file"
@@ -94,21 +91,21 @@ export const OpenApiImportModal: React.FC<Props> = ({
         </label>
 
         {importedCount > 0 && status === 'idle' && (
-          <div className="flex items-center gap-2 text-xs text-emerald-300 bg-emerald-950/30 border border-emerald-500/30 rounded-lg p-3">
+          <div className="flex items-center gap-2 text-xs text-[#0F766E] bg-[#F0FDFA] border border-[#CCFBF1] rounded-lg p-3">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>Currently hydrated {importedCount} endpoints from imported OpenAPI ZIP.</span>
           </div>
         )}
 
         {status === 'done' && (
-          <div className="flex items-center gap-2 text-xs text-emerald-300 bg-emerald-950/30 border border-emerald-500/30 rounded-lg p-3">
+          <div className="flex items-center gap-2 text-xs text-[#0F766E] bg-[#F0FDFA] border border-[#CCFBF1] rounded-lg p-3">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{resultMsg}</span>
           </div>
         )}
 
         {status === 'error' && (
-          <div className="flex items-center gap-2 text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-lg p-3">
+          <div className="flex items-center gap-2 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{resultMsg}</span>
           </div>

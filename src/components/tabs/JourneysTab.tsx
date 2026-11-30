@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GitBranch, Play, Users, Wallet, CreditCard, CheckCircle2, ArrowRight } from 'lucide-react';
+import { GitBranch, Play, Users, Wallet, CreditCard, CheckCircle2, ArrowDown } from 'lucide-react';
 import { SELF_SERVICING_JOURNEYS } from '../../data/journeys';
 import { AccountRecord, ApiEndpoint, SelfServicingJourney } from '../../types/firstvision';
 import { simulateApiCall } from '../../utils/apiSimulator';
@@ -12,7 +12,7 @@ interface Props {
 
 export const JourneysTab: React.FC<Props> = ({ apis, activeAccount, onInspectApi }) => {
   const [groupFilter, setGroupFilter] = useState<'All' | 'Customer' | 'Account' | 'Card'>('All');
-  const [selectedJourney, setSelectedJourney] = useState<SelfServicingJourney>(SELF_SERVICING_JOURNEYS[5]); // acct-1 Open New Account
+  const [selectedJourney, setSelectedJourney] = useState<SelfServicingJourney>(SELF_SERVICING_JOURNEYS[5]);
   const [stepOutput, setStepOutput] = useState<{ stepOrder: number; json: any; status: number } | null>(null);
 
   const visibleJourneys = SELF_SERVICING_JOURNEYS.filter(
@@ -41,21 +41,20 @@ export const JourneysTab: React.FC<Props> = ({ apis, activeAccount, onInspectApi
   };
 
   const GroupIcon = ({ group }: { group: 'Customer' | 'Account' | 'Card' }) => {
-    if (group === 'Customer') return <Users className="w-3.5 h-3.5 text-sky-400" />;
-    if (group === 'Account') return <Wallet className="w-3.5 h-3.5 text-orange-400" />;
-    return <CreditCard className="w-3.5 h-3.5 text-emerald-400" />;
+    if (group === 'Customer') return <Users className="w-4 h-4 text-[#1E3A5F]" />;
+    if (group === 'Account') return <Wallet className="w-4 h-4 text-[#0F766E]" />;
+    return <CreditCard className="w-4 h-4 text-[#1E3A5F]" />;
   };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      {/* Left List of 21 Journeys */}
-      <div className="lg:col-span-5 rounded-xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
+      <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-sm">
         <div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <GitBranch className="w-4 h-4 text-fiserv-orange" /> 21 Self-Servicing Use Cases
+          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <GitBranch className="w-4 h-4 text-[#0F766E]" /> 21 Self-Servicing Journeys
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Official FirstVision-EMEA journeys mapped from Customer, Account & Card documentation.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Select a real banking use case to see which APIs run step by step.
           </p>
         </div>
 
@@ -64,25 +63,19 @@ export const JourneysTab: React.FC<Props> = ({ apis, activeAccount, onInspectApi
             <button
               key={g}
               onClick={() => setGroupFilter(g)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                 groupFilter === g
-                  ? 'bg-fiserv-orange text-white'
-                  : 'bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-700'
+                  ? 'bg-[#1E3A5F] text-white'
+                  : 'bg-[#F8FAFC] text-slate-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
               {g}{' '}
-              {g === 'All'
-                ? '(21)'
-                : g === 'Customer'
-                ? '(5)'
-                : g === 'Account'
-                ? '(10)'
-                : '(6)'}
+              {g === 'All' ? '(21)' : g === 'Customer' ? '(5)' : g === 'Account' ? '(10)' : '(6)'}
             </button>
           ))}
         </div>
 
-        <div className="space-y-1.5 max-h-[600px] overflow-y-auto pr-1">
+        <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
           {visibleJourneys.map((j) => {
             const active = selectedJourney.id === j.id;
             return (
@@ -92,90 +85,84 @@ export const JourneysTab: React.FC<Props> = ({ apis, activeAccount, onInspectApi
                   setSelectedJourney(j);
                   setStepOutput(null);
                 }}
-                className={`w-full text-left rounded-lg p-3 border transition ${
+                className={`w-full text-left rounded-xl p-3.5 border transition ${
                   active
-                    ? 'bg-slate-800 border-orange-500/60 shadow'
-                    : 'bg-slate-950/60 border-slate-800/80 hover:bg-slate-800/50'
+                    ? 'bg-[#EEF3F8] border-[#1E3A5F]'
+                    : 'bg-white border-slate-200 hover:bg-[#F8FAFC]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <GroupIcon group={j.group} />
-                    <span className="text-[11px] font-semibold text-slate-400">
+                    <span className="text-[11px] font-medium text-slate-500">
                       {j.group} #{j.number}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono text-sky-300">
-                    {j.steps.length} {j.steps.length === 1 ? 'API Call' : 'API Calls'}
+                  <span className="text-[11px] font-mono text-[#0F766E] font-medium">
+                    {j.steps.length} {j.steps.length === 1 ? 'API' : 'APIs'}
                   </span>
                 </div>
-                <div className="text-xs font-bold text-white mt-1">{j.title}</div>
+                <div className="text-xs font-bold text-slate-900 mt-1">{j.title}</div>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Right Flow Visualizer */}
-      <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-slate-900/80 p-5 space-y-5">
-        <div className="border-b border-slate-800 pb-4">
+      <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-sm">
+        <div className="border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2 mb-1">
             <GroupIcon group={selectedJourney.group} />
-            <span className="text-xs font-bold uppercase tracking-wider text-orange-400">
-              {selectedJourney.group} Self-Servicing Journey #{selectedJourney.number}
+            <span className="text-xs font-semibold text-[#0F766E]">
+              {selectedJourney.group} Journey #{selectedJourney.number}
             </span>
           </div>
-          <h2 className="text-xl font-bold text-white">{selectedJourney.title}</h2>
-          <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{selectedJourney.plainEnglish}</p>
+          <h2 className="text-xl font-bold text-slate-900">{selectedJourney.title}</h2>
+          <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{selectedJourney.plainEnglish}</p>
         </div>
 
-        {/* Visual Flow Steps */}
-        <div className="space-y-4">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            API Orchestration Sequence
-          </div>
-
+        <div className="space-y-3">
           {selectedJourney.steps.map((step, i) => {
             const matchedApi = findApi(step.apiId, step.apiLabel);
             return (
-              <div key={step.order} className="relative">
-                <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 p-4 space-y-3">
+              <div key={step.order}>
+                <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-full bg-fiserv-orange text-white text-xs font-bold flex items-center justify-center">
+                    <div className="flex items-center gap-3">
+                      <span className="w-7 h-7 rounded-full bg-[#1E3A5F] text-white text-xs font-bold flex items-center justify-center shrink-0">
                         {step.order}
                       </span>
                       <div>
-                        <div className="text-sm font-bold text-white">{step.label}</div>
-                        <code className="text-xs font-mono text-sky-300">{step.apiLabel}</code>
+                        <div className="text-sm font-bold text-slate-900">{step.label}</div>
+                        <code className="text-xs font-mono text-[#0F766E]">{step.apiLabel}</code>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       {matchedApi && (
                         <button
                           onClick={() => onInspectApi(matchedApi)}
-                          className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 transition"
+                          className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-xs font-medium text-[#1E3A5F] border border-slate-200 transition"
                         >
                           Inspect Schema
                         </button>
                       )}
                       <button
                         onClick={() => runJourneyStep(step.order, step.apiId, step.apiLabel)}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] text-white text-xs font-semibold transition"
                       >
-                        <Play className="w-3 h-3" /> Run Step
+                        <Play className="w-3 h-3" /> Try Step
                       </button>
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-300">{step.purpose}</p>
+                  <p className="text-xs text-slate-600">{step.purpose}</p>
 
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="text-[11px] text-slate-400 mr-1">Required Key Inputs:</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] text-slate-500 mr-1">Required:</span>
                     {step.requiredInputs.map((inp) => (
                       <span
                         key={inp}
-                        className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px] font-mono"
+                        className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[#1E3A5F] text-[11px] font-mono font-medium"
                       >
                         {inp} *
                       </span>
@@ -184,8 +171,8 @@ export const JourneysTab: React.FC<Props> = ({ apis, activeAccount, onInspectApi
                 </div>
 
                 {i < selectedJourney.steps.length - 1 && (
-                  <div className="flex justify-center py-1 text-slate-600">
-                    <ArrowRight className="w-4 h-4 rotate-90" />
+                  <div className="flex justify-center py-1 text-slate-300">
+                    <ArrowDown className="w-4 h-4" />
                   </div>
                 )}
               </div>
@@ -193,15 +180,13 @@ export const JourneysTab: React.FC<Props> = ({ apis, activeAccount, onInspectApi
           })}
         </div>
 
-        {/* Step Simulation Result */}
         {stepOutput && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+          <div className="rounded-xl border border-[#CCFBF1] bg-[#F0FDFA] p-4 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#0F766E]">
               <CheckCircle2 className="w-4 h-4" />
-              Step {stepOutput.stepOrder} Simulated Response (HTTP {stepOutput.status}) — Using Active Account{' '}
-              <code>{activeAccount.account}</code>
+              Step {stepOutput.stepOrder} Response (HTTP {stepOutput.status})
             </div>
-            <pre className="text-xs font-mono text-emerald-100 bg-slate-950/80 rounded-lg p-3 overflow-x-auto max-h-64">
+            <pre className="text-xs font-mono text-slate-800 bg-white border border-slate-200 rounded-xl p-3 overflow-x-auto max-h-64">
               {JSON.stringify(stepOutput.json, null, 2)}
             </pre>
           </div>

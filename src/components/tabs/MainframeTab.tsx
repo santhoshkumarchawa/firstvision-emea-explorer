@@ -12,7 +12,7 @@ interface Props {
 
 export const MainframeTab: React.FC<Props> = ({ apis, activeAccount, onInspectApi }) => {
   const [selectedScreen, setSelectedScreen] = useState<MainframeScreenDefinition>(
-    MAINFRAME_SCREENS_CATALOG[2] // Default: ARMB / ARMB01 Account Base Segment Maintenance
+    MAINFRAME_SCREENS_CATALOG[2]
   );
   const [modeFilter, setModeFilter] = useState<CrudOperationMode | 'ALL'>('ALL');
 
@@ -42,7 +42,7 @@ export const MainframeTab: React.FC<Props> = ({ apis, activeAccount, onInspectAp
     (a) => modeFilter === 'ALL' || a.mainframeImpact.crudMode === modeFilter
   );
 
-  const render3270TerminalLines = (): string[] => {
+  const renderTerminalLines = (): string[] => {
     const sc = selectedScreen.screenCode;
     const card = activeAccount.cards[0];
     const plan = activeAccount.plans[0];
@@ -112,42 +112,29 @@ export const MainframeTab: React.FC<Props> = ({ apis, activeAccount, onInspectAp
 
   return (
     <div className="space-y-6">
-      {/* Architecture & Transparency Banner */}
-      <div className="rounded-xl border border-emerald-500/30 bg-[#05160E] p-5 space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-emerald-300 flex items-center gap-2">
-              <Monitor className="w-4 h-4" /> VisionPLUS® Mainframe CICS Screens & CRUD Impact Matrix
-            </h2>
-            <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-              FirstVision-EMEA REST APIs route through the API Gateway into IBM CICS via{' '}
-              <code className="text-emerald-300">AROXCTL</code> (using <code className="text-emerald-300">AROPGM1</code>,{' '}
-              <code className="text-emerald-300">COMMAREA</code> areas like <code className="text-emerald-300">OF60WS</code> /{' '}
-              <code className="text-emerald-300">LT60WS</code> / <code className="text-emerald-300">OC60LK</code>, and BMS maps{' '}
-              <code className="text-emerald-300">AR60PD/AR70PD</code>) to read or mutate underlying VisionPLUS segments.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-start gap-2 rounded-lg bg-slate-950/80 border border-slate-800 p-3 text-[11px] text-slate-400">
-          <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
+        <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <Monitor className="w-4 h-4 text-[#0F766E]" /> VisionPLUS® Mainframe CICS Screens & Impact Map
+        </h2>
+        <p className="text-xs text-slate-600 leading-relaxed">
+          See which IBM CICS green screens and VisionPLUS segments are read or updated when each API is called.
+        </p>
+        <div className="flex items-start gap-2 rounded-xl bg-[#F8FAFC] border border-slate-200 p-3 text-xs text-slate-500">
+          <Info className="w-4 h-4 text-[#1E3A5F] shrink-0 mt-0.5" />
           <span>
-            <strong className="text-slate-200">Data Accuracy Note:</strong> Fiserv Developer Studio explicitly documents the{' '}
-            <strong className="text-sky-300">VisionPLUS Subsystems</strong> (CMS, ASM, CTA, ITS, LMS, FAS, IBS, TRIAD) and{' '}
-            <strong className="text-sky-300">Segment/Copybook Names</strong> (Account Base Segment, Name &amp; Address Record, Embosser Record,
-            Plan Segment, <code>AMBS-NOM-ACH-AMT-PCT-FLAG</code>), while CICS screen codes (<code>ARMB</code>, <code>ARNM</code>,{' '}
-            <code>AREM</code>, <code>ARCB</code>, <code>ARTB</code>, <code>CT*</code>, <code>LT*</code>, <code>LM*</code>) follow standard
-            VisionPLUS CICS architecture.
+            Fiserv’s portal documents subsystems (CMS, ASM, CTA, ITS, LMS) and segment/copybook fields (such as{' '}
+            <code>AMBS-NOM-ACH-AMT-PCT-FLAG</code>), while CICS screen codes (<code>ARMB</code>, <code>ARNM</code>,{' '}
+            <code>AREM</code>, <code>ARCB</code>, <code>ARTB</code>) follow standard VisionPLUS CICS architecture.
           </span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: All VisionPLUS CICS Screens List */}
-        <div className="lg:col-span-5 rounded-xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <Layers className="w-4 h-4 text-orange-400" /> VisionPLUS Mainframe Screens ({MAINFRAME_SCREENS_CATALOG.length})
+        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
+          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <Layers className="w-4 h-4 text-[#1E3A5F]" /> Mainframe Screens ({MAINFRAME_SCREENS_CATALOG.length})
           </h3>
-          <div className="space-y-1.5 max-h-[650px] overflow-y-auto pr-1">
+          <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1">
             {MAINFRAME_SCREENS_CATALOG.map((scr) => {
               const active = selectedScreen.screenCode === scr.screenCode;
               return (
@@ -157,45 +144,44 @@ export const MainframeTab: React.FC<Props> = ({ apis, activeAccount, onInspectAp
                     setSelectedScreen(scr);
                     setModeFilter('ALL');
                   }}
-                  className={`w-full text-left rounded-lg p-3 border transition ${
+                  className={`w-full text-left rounded-xl p-3.5 border transition ${
                     active
-                      ? 'bg-emerald-950/40 border-emerald-500/60 shadow'
-                      : 'bg-slate-950/60 border-slate-800/80 hover:bg-slate-800/60'
+                      ? 'bg-[#EEF3F8] border-[#1E3A5F]'
+                      : 'bg-white border-slate-200 hover:bg-[#F8FAFC]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-emerald-300">{scr.screenCode}</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                    <span className="font-mono text-xs font-bold text-[#1E3A5F]">{scr.screenCode}</span>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#F0FDFA] text-[#0F766E] font-medium">
                       {scr.subsystem.split(' ')[0]}
                     </span>
                   </div>
-                  <div className="text-xs font-semibold text-white mt-0.5">{scr.screenName}</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">{scr.segment}</div>
+                  <div className="text-xs font-semibold text-slate-900 mt-1">{scr.screenName}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">{scr.segment}</div>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Right: 3270 Terminal Preview + Impacted APIs by Create / Update / Delete / Read */}
         <div className="lg:col-span-7 space-y-5">
-          {/* 3270 Green Screen Simulator */}
-          <div className="rounded-xl border border-emerald-500/40 bg-black p-4 shadow-xl">
-            <div className="flex items-center justify-between text-[11px] text-emerald-400/80 mb-2 font-mono">
-              <span className="flex items-center gap-1.5">
-                <Terminal className="w-3.5 h-3.5" /> IBM 3270 CICS EMULATOR — {selectedScreen.commareaArea}
+          {/* Calm Navy CICS Screen Preview */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
+              <span className="flex items-center gap-1.5 font-semibold text-[#1E3A5F]">
+                <Terminal className="w-4 h-4 text-[#0F766E]" /> CICS Screen Preview — {selectedScreen.commareaArea}
               </span>
-              <span>LIVE DEMO DATA</span>
+              <span>Live Account Data</span>
             </div>
-            <pre className="font-mono text-xs text-emerald-400 leading-relaxed overflow-x-auto bg-[#031008] border border-emerald-900/60 rounded-lg p-3.5">
-              {render3270TerminalLines().join('\n')}
+            <pre className="font-mono text-xs text-teal-100 leading-relaxed overflow-x-auto bg-[#1E3A5F] rounded-xl p-4">
+              {renderTerminalLines().join('\n')}
             </pre>
-            <p className="text-xs text-slate-300 mt-3">{selectedScreen.purpose}</p>
-            <div className="flex flex-wrap gap-1.5 mt-2">
+            <p className="text-xs text-slate-600">{selectedScreen.purpose}</p>
+            <div className="flex flex-wrap gap-1.5">
               {selectedScreen.keyFields.map((kf) => (
                 <span
                   key={kf}
-                  className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[10px] text-emerald-300"
+                  className="px-2 py-0.5 rounded-lg bg-[#F8FAFC] border border-slate-200 font-mono text-[11px] text-[#1E3A5F]"
                 >
                   {kf}
                 </span>
@@ -203,70 +189,36 @@ export const MainframeTab: React.FC<Props> = ({ apis, activeAccount, onInspectAp
             </div>
           </div>
 
-          {/* CRUD Impact Breakdown for Selected Screen */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-white">
-                  FirstVision APIs Impacting <code className="text-emerald-300">{selectedScreen.screenCode}</code> ({matchingApis.length} APIs)
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Filter by Creation, Updation, Deletion, or Inquiry to see exactly which APIs mutate this screen.
-                </p>
-              </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-sm">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">
+                APIs Impacting <code className="text-[#0F766E]">{selectedScreen.screenCode}</code> ({matchingApis.length})
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Filter by Creation, Updation, Deletion, or Read-Only Inquiry.
+              </p>
             </div>
 
             <div className="grid grid-cols-5 gap-2">
-              <button
-                onClick={() => setModeFilter('ALL')}
-                className={`rounded-lg p-2 border text-center text-xs font-semibold transition ${
-                  modeFilter === 'ALL'
-                    ? 'bg-slate-800 border-orange-500 text-white'
-                    : 'bg-slate-950 border-slate-800 text-slate-400'
-                }`}
-              >
-                All ({matchingApis.length})
-              </button>
-              <button
-                onClick={() => setModeFilter('CREATE')}
-                className={`rounded-lg p-2 border text-center text-xs font-semibold transition ${
-                  modeFilter === 'CREATE'
-                    ? 'bg-emerald-950/60 border-emerald-500 text-emerald-200'
-                    : 'bg-slate-950 border-slate-800 text-emerald-400/80'
-                }`}
-              >
-                Create ({counts.CREATE})
-              </button>
-              <button
-                onClick={() => setModeFilter('UPDATE')}
-                className={`rounded-lg p-2 border text-center text-xs font-semibold transition ${
-                  modeFilter === 'UPDATE'
-                    ? 'bg-amber-950/60 border-amber-500 text-amber-200'
-                    : 'bg-slate-950 border-slate-800 text-amber-400/80'
-                }`}
-              >
-                Update ({counts.UPDATE})
-              </button>
-              <button
-                onClick={() => setModeFilter('DELETE')}
-                className={`rounded-lg p-2 border text-center text-xs font-semibold transition ${
-                  modeFilter === 'DELETE'
-                    ? 'bg-rose-950/60 border-rose-500 text-rose-200'
-                    : 'bg-slate-950 border-slate-800 text-rose-400/80'
-                }`}
-              >
-                Delete ({counts.DELETE})
-              </button>
-              <button
-                onClick={() => setModeFilter('READ')}
-                className={`rounded-lg p-2 border text-center text-xs font-semibold transition ${
-                  modeFilter === 'READ'
-                    ? 'bg-sky-950/60 border-sky-500 text-sky-200'
-                    : 'bg-slate-950 border-slate-800 text-sky-400/80'
-                }`}
-              >
-                Read ({counts.READ})
-              </button>
+              {(['ALL', 'CREATE', 'UPDATE', 'DELETE', 'READ'] as const).map((m) => {
+                const count =
+                  m === 'ALL'
+                    ? matchingApis.length
+                    : counts[m];
+                return (
+                  <button
+                    key={m}
+                    onClick={() => setModeFilter(m)}
+                    className={`rounded-xl py-2 px-2 border text-center text-xs font-semibold transition ${
+                      modeFilter === m
+                        ? 'bg-[#1E3A5F] border-[#1E3A5F] text-white'
+                        : 'bg-[#F8FAFC] border-slate-200 text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    {m === 'ALL' ? 'All' : m} ({count})
+                  </button>
+                );
+              })}
             </div>
 
             <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
@@ -280,39 +232,29 @@ export const MainframeTab: React.FC<Props> = ({ apis, activeAccount, onInspectAp
                   <button
                     key={api.id}
                     onClick={() => onInspectApi(api)}
-                    className="w-full text-left rounded-lg border border-slate-800 bg-slate-950/70 hover:bg-slate-800/70 p-3 transition flex items-center justify-between gap-3 group"
+                    className="w-full text-left rounded-xl border border-slate-200 bg-[#F8FAFC] hover:bg-[#EEF3F8] p-3.5 transition flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                            api.mainframeImpact.crudMode === 'CREATE'
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : api.mainframeImpact.crudMode === 'UPDATE'
-                              ? 'bg-amber-500/20 text-amber-300'
-                              : api.mainframeImpact.crudMode === 'DELETE'
-                              ? 'bg-rose-500/20 text-rose-300'
-                              : 'bg-sky-500/20 text-sky-300'
-                          }`}
-                        >
+                        <span className="px-2 py-0.5 rounded bg-[#1E3A5F] text-white text-[10px] font-semibold">
                           {api.mainframeImpact.crudMode}
                         </span>
-                        <span className="text-xs font-bold text-white group-hover:text-orange-300 truncate">
+                        <span className="text-xs font-bold text-slate-900 truncate">
                           {api.title}
                         </span>
                       </div>
-                      <div className="text-[11px] font-mono text-sky-400 truncate mt-0.5">{api.path}</div>
+                      <div className="text-[11px] font-mono text-[#0F766E] truncate mt-0.5">{api.path}</div>
                       {screenMatch && (
-                        <div className="text-[11px] text-slate-400 mt-1">{screenMatch.whatChanges}</div>
+                        <div className="text-xs text-slate-600 mt-1">{screenMatch.whatChanges}</div>
                       )}
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-orange-400 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                   </button>
                 );
               })}
               {visibleApis.length === 0 && (
-                <div className="text-xs text-slate-500 py-6 text-center">
-                  No APIs in this CRUD mode for {selectedScreen.screenCode}. Try selecting All or another mode above.
+                <div className="text-xs text-slate-400 py-6 text-center">
+                  No APIs in this mode for {selectedScreen.screenCode}.
                 </div>
               )}
             </div>
